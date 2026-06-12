@@ -1,0 +1,37 @@
+{
+  "locale": [
+    "en"
+  ],
+  "service": "PEOPLE",
+  "whiteListedDomains": [],
+  "modules": {
+    "widgets": [
+      {
+        "location": "people.service",
+        "name": "Skill Set Matrix",
+        "url": "/app/widget.html",
+        "logo": ""
+      },
+      {
+        "location": "people.home",
+        "name": "Skillset Directory",
+        "url": "/app/widget.html",
+        "logo": ""
+      }
+    ]
+  },
+  "config": [],
+  "connectors": [],
+  "cspDomains": {
+    "connect-src": [
+      "https://people.zoho.in",
+      "https://people.zoho.com",
+      "https://sigma.zoho.com",
+      "https://static.zohocdn.com",
+      "https://accounts.zoho.in",
+      "https://accounts.zoho.com",
+      "wss://people.zoho.in",
+      "wss://people.zoho.com"
+    ]
+  }
+}

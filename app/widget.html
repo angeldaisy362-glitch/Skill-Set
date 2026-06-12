@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillSet Directory</title>
+    <link rel="stylesheet" href="./widget.css">
+    <script src="https://static.zohocdn.com/zp5/widgets/zpwidgetsdk.min.js"></script>
+  </head>
+  <body class="app-loading">
+    <main class="page">
+      <nav class="app-tabs" aria-label="SkillSet views">
+        <button id="employeesTabBtn" type="button" class="app-tab is-active">Employees</button>
+        <button id="matrixTabBtn" type="button" class="app-tab">Skill Set Matrix</button>
+      </nav>
+
+      <section id="directoryView" class="view">
+        <div id="pageLoader" class="loader-overlay" aria-live="polite" aria-busy="true" hidden>
+          <div class="loader-card">
+            <div class="loader-spinner" aria-hidden="true"></div>
+            <div id="pageLoaderText" class="loader-text">Loading SkillSet...</div>
+          </div>
+        </div>
+
+        <header class="page-header">
+          <div>
+            <h1>SkillSet</h1>
+            <p>Browse employee skill profiles and manage individual updates.</p>
+          </div>
+
+          <div class="header-actions">
+            <label class="search-box" aria-label="Search employees">
+              <input
+                id="searchInput"
+                type="search"
+                placeholder="Search by employee or department"
+                autocomplete="off"
+              >
+            </label>
+          </div>
+        </header>
+
+        <div class="directory-content">
+          <div id="directoryState" class="state-box">Loading employee skill records...</div>
+          <section id="employeeGrid" class="employee-grid" hidden></section>
+        </div>
+      </section>
+
+      <section id="dashboardView" class="view" hidden>
+        <header class="page-header">
+          <div>
+            <h1>Skills Dashboard</h1>
+            <p>Track categories, rank distribution, and employee skill coverage with live filters.</p>
+          </div>
+        </header>
+
+        <section class="dashboard-toolbar">
+          <label class="dashboard-filter dashboard-filter-search">
+            <span>Search</span>
+            <input
+              id="dashboardSearchInput"
+              type="search"
+              placeholder="Search employee, skill, department, or rank"
+              autocomplete="off"
+            >
+          </label>
+
+          <label class="dashboard-filter">
+            <span>Employee</span>
+            <select id="dashboardEmployeeFilter" class="status-select">
+              <option value="">All Employees</option>
+            </select>
+          </label>
+
+          <label class="dashboard-filter">
+            <span>Category</span>
+            <select id="dashboardCategoryFilter" class="status-select">
+              <option value="">All Categories</option>
+            </select>
+          </label>
+
+          <label class="dashboard-filter">
+            <span>Skill</span>
+            <select id="dashboardSkillFilter" class="status-select">
+              <option value="">All Skills</option>
+            </select>
+          </label>
+
+          <label class="dashboard-filter">
+            <span>Rank Type</span>
+            <select id="dashboardRankTypeFilter" class="status-select">
+              <option value="">All Rank Types</option>
+            </select>
+          </label>
+
+          <label class="dashboard-filter">
+            <span>Rank</span>
+            <select id="dashboardRankFilter" class="status-select">
+              <option value="">All Rank Values</option>
+            </select>
+          </label>
+
+          <label class="dashboard-filter">
+            <span>Department</span>
+            <select id="dashboardDepartmentFilter" class="status-select">
+              <option value="">All Departments</option>
+            </select>
+          </label>
+
+          <label class="dashboard-filter">
+            <span>Approval</span>
+            <select id="dashboardApprovalFilter" class="status-select">
+              <option value="">All Approval States</option>
+              <option value="Pending">Pending</option>
+              <option value="Approved">Approved</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </label>
+
+          <button id="dashboardClearBtn" type="button" class="secondary-btn">Clear Filters</button>
+        </section>
+
+        <div id="dashboardState" class="state-box">Loading dashboard...</div>
+
+        <div id="dashboardWrap" hidden>
+          <section class="dashboard-panels dashboard-panels-two-up">
+            <article class="dashboard-panel">
+              <header class="dashboard-panel-head">
+                <div>
+                  <h2>Employee Skill Strength</h2>
+                  <p>Highlights the employees carrying the strongest skill positions in the current filter set.</p>
+                </div>
+              </header>
+              <div id="dashboardEmployeeStrengthChart" class="dashboard-breakdown"></div>
+            </article>
+
+            <article class="dashboard-panel">
+              <header class="dashboard-panel-head">
+                <div>
+                  <h2>Category Overview</h2>
+                  <p>See where the strongest concentration of skills sits.</p>
+                </div>
+              </header>
+              <div id="dashboardCategoryBreakdown" class="dashboard-breakdown"></div>
+            </article>
+          </section>
+
+          <section class="dashboard-panels dashboard-panels-two-up">
+            <article class="dashboard-panel">
+              <header class="dashboard-panel-head">
+                <div>
+                  <h2>Rank Lens</h2>
+                  <p>Live rank distribution based on the employee, skill, and category selections.</p>
+                </div>
+              </header>
+              <div id="dashboardRankBreakdown" class="dashboard-breakdown"></div>
+            </article>
+
+            <article class="dashboard-panel">
+              <header class="dashboard-panel-head">
+                <div>
+                  <h2>Selected Employee Snapshot</h2>
+                  <p>Shows the strongest skills and current workflow state for the active employee filter.</p>
+                </div>
+              </header>
+              <div id="dashboardEmployeeSpotlight" class="dashboard-spotlight"></div>
+            </article>
+          </section>
+
+          <article class="dashboard-panel dashboard-panel-full">
+            <header class="dashboard-panel-head">
+              <div>
+                <h2>Rank History Explorer</h2>
+                <p>Track every saved rank movement with the employee, updater, skill, and timestamp in one place.</p>
+              </div>
+            </header>
+            <div class="table-wrap">
+              <table class="data-table dashboard-table">
+                <thead>
+                  <tr>
+                    <th>Employee</th>
+                    <th>Department</th>
+                    <th>Skill</th>
+                    <th>Category</th>
+                    <th>Rank Type</th>
+                    <th>Rank</th>
+                    <th>Updated By</th>
+                    <th>Updated Time</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboardHistoryTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="dashboard-panel dashboard-panel-full">
+            <header class="dashboard-panel-head">
+              <div>
+                <h2>Skill Explorer</h2>
+                <p>Current skill records after filters are applied.</p>
+              </div>
+            </header>
+            <div class="table-wrap">
+              <table class="data-table dashboard-table">
+                <thead>
+                  <tr>
+                    <th>Employee</th>
+                    <th>Department</th>
+                    <th>Skill</th>
+                    <th>Category</th>
+                    <th>Skill Type</th>
+                    <th>Rank Type</th>
+                    <th>Rank</th>
+                    <th>Last Updated</th>
+                    <th>Completion</th>
+                    <th>Approval</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboardTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="matrixView" class="view" hidden>
+        <header class="page-header">
+          <div>
+            <h1>Skill Set Matrix</h1>
+            <p>Filter by employee, skill, and rank to view targeted tiles and rank history.</p>
+          </div>
+        </header>
+
+        <section class="matrix-toolbar">
+          <div class="matrix-filter">
+            <span>Employee</span>
+            <div id="matrixEmployeeFilter" class="matrix-multi-select"></div>
+          </div>
+
+          <label class="matrix-filter">
+            <span>Skill</span>
+            <div id="matrixSkillFilter" class="matrix-multi-select"></div>
+          </label>
+
+          <label class="matrix-filter">
+            <span>Department</span>
+            <div id="matrixDepartmentFilter" class="matrix-multi-select"></div>
+          </label>
+
+          <label class="matrix-filter">
+            <span>Line of Service</span>
+            <div id="matrixLineOfServiceFilter" class="matrix-multi-select"></div>
+          </label>
+
+          <div class="matrix-filter">
+            <span>Rank</span>
+            <div id="matrixRankFilter" class="matrix-multi-select"></div>
+          </div>
+
+          <button id="matrixClearBtn" type="button" class="secondary-btn">Clear Filters</button>
+        </section>
+
+        <div id="matrixState" class="state-box" hidden></div>
+
+        <div id="matrixWrap" hidden>
+          <article class="dashboard-panel dashboard-panel-full">
+            <div id="matrixRankGuide" class="matrix-guide"></div>
+          </article>
+
+          <article class="dashboard-panel dashboard-panel-full">
+            <header class="dashboard-panel-head">
+              <div>
+                <h2>Employee Tiles</h2>
+                <p>Click an employee tile to open rank history for the selected skill.</p>
+              </div>
+            </header>
+            <div id="matrixEmployeeTiles" class="matrix-tiles"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="matrixHistoryModal" class="matrix-modal" hidden>
+        <div id="matrixHistoryBackdrop" class="matrix-modal-backdrop"></div>
+        <div class="matrix-modal-card">
+          <header class="matrix-modal-head">
+            <h2 id="matrixHistoryTitle">Rank History</h2>
+            <button id="matrixHistoryClose" type="button" class="secondary-btn">Close</button>
+          </header>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Skill</th>
+                  <th>Category</th>
+                  <th>Skill Type</th>
+                  <th>Rank Type</th>
+                  <th>Rank</th>
+                  <th>Notes</th>
+                  <th>Updated By</th>
+                  <th>Updated Time</th>
+                </tr>
+              </thead>
+              <tbody id="matrixHistoryBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="employeeView" class="view" hidden>
+        <header class="page-header detail-header">
+          <div class="detail-header-left">
+            <button id="backBtn" type="button" class="secondary-btn">Back</button>
+
+            <div class="employee-hero">
+              <div id="detailAvatar" class="avatar avatar-large"></div>
+              <div class="employee-hero-copy">
+                <h1 id="detailTitle">Employee</h1>
+                <p id="detailSubtitle">Skill profile</p>
+              </div>
+              <section class="detail-hero-meta-bar">
+                <div class="detail-meta-item detail-meta-item-hero">
+                  <span class="detail-meta-label">Department</span>
+                  <span id="departmentValue" class="detail-meta-value">-</span>
+                </div>
+                <div class="detail-meta-item detail-meta-item-hero">
+                  <span class="detail-meta-label">Designation</span>
+                  <span id="designationValue" class="detail-meta-value">-</span>
+                </div>
+                <div class="detail-meta-item detail-meta-item-hero">
+                  <span class="detail-meta-label">Reporting Manager</span>
+                  <span id="reportingManagerValue" class="detail-meta-value">-</span></div><div class="detail-meta-item detail-meta-item-hero"><span class="detail-meta-label">Line of Service</span><span id="lineOfServiceValue" class="detail-meta-value">-</span></div>
+              </section>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <div id="approvalSummaryMini" class="approval-summary-mini" hidden>
+              <div id="approvalSummaryStatus" class="approval-summary-line"></div>
+              <div id="approvalSummaryBy" class="approval-summary-line"></div>
+              <div id="approvalSummaryTime" class="approval-summary-line"></div>
+            </div>
+            <button id="approveBtn" type="button" hidden>Approve</button>
+            <button id="rejectBtn" type="button" class="secondary-btn" hidden>Reject</button>
+            <button id="recallBtn" type="button" class="secondary-btn" hidden>Recall</button>
+            <button id="editBtn" type="button">Edit</button>
+            <button id="submitApprovalBtn" type="button" hidden>Submit for Approval</button>
+            <button id="saveBtn" type="button" hidden>Save</button>
+            <button id="cancelBtn" type="button" class="secondary-btn" hidden>Cancel</button>
+          </div>
+        </header>
+
+        <div id="detailState" class="state-box">Loading employee skill details...</div>
+
+        <div id="detailWrap" hidden>
+          <div id="detailBanner" class="inline-note" hidden></div>
+
+          <nav class="detail-tabs" aria-label="Employee detail tabs">
+            <button id="detailSkillsTabBtn" type="button" class="detail-tab is-active">Skill Set</button>
+            <button id="detailHistoryTabBtn" type="button" class="detail-tab">Rank History</button>
+            <button id="detailRankDescriptionTabBtn" type="button" class="detail-tab">Rank Description</button>
+          </nav>
+
+          <section id="skillsTabPanel" class="detail-tab-panel">
+            <section class="skills-toolbar">
+              <label class="dashboard-filter">
+                <span>Skill Type Jump</span>
+                <select id="detailCategoryJumpFilter" class="status-select">
+                  <option value="">All Skill Types</option>
+                </select>
+              </label>
+            </section>
+            <section id="categoryList" class="category-list"></section>
+          </section>
+
+          <section id="historyTabPanel" class="detail-tab-panel" hidden>
+            <section class="history-toolbar">
+              <label class="dashboard-filter">
+                <span>Skill Type</span>
+                <select id="employeeHistoryCategoryFilter" class="status-select">
+                  <option value="">All Categories</option>
+                </select>
+              </label>
+              <label class="dashboard-filter">
+                <span>Skill</span>
+                <select id="employeeHistorySkillFilter" class="status-select">
+                  <option value="">All Skills</option>
+                </select>
+              </label>
+            </section>
+
+            <section class="dashboard-panel dashboard-panel-full history-table-panel">
+              <header class="dashboard-panel-head">
+                <div>
+                  <h2>Rank History</h2>
+                  <p>Every saved rank change for this employee, including who updated it and when.</p>
+                </div>
+              </header>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Skill</th>
+                      <th>Category</th>
+                      <th>Skill Type</th>
+                      <th>Rank Type</th>
+                      <th>Rank</th>
+                      <th>Notes</th>
+                      <th>Updated By</th>
+                      <th>Updated Time</th>
+                    </tr>
+                  </thead>
+                  <tbody id="employeeHistoryTableBody"></tbody>
+                </table>
+              </div>
+            </section>
+          </section>
+
+          <section id="rankDescriptionTabPanel" class="detail-tab-panel" hidden>
+            <section class="rank-description-panel">
+              <header class="dashboard-panel-head">
+                <div>
+                  <h2>Rank Description</h2>
+                  <p>Quick reference for how the rank values are interpreted across the skill types.</p>
+                </div>
+              </header>
+              <div class="rank-description-image-wrap">
+                <img src="./assets/rank-description.png" alt="Rank description reference chart" class="rank-description-image">
+              </div>
+            </section>
+          </section>
+        </div>
+      </section>
+
+      <div id="submitApprovalModal" class="modal-overlay" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="submitApprovalModalTitle">
+          <h2 id="submitApprovalModalTitle">Submit for Approval?</h2>
+          <p>This will send the profile for manager approval. Once it has been approved, you will no longer be able to edit it.</p>
+          <div class="modal-actions">
+            <button id="submitApprovalCancelBtn" type="button" class="secondary-btn">Cancel</button>
+            <button id="submitApprovalConfirmBtn" type="button">Proceed</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="./widget.js"></script>
+  </body>
+</html>
